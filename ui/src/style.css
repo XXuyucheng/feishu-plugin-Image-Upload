@@ -1,0 +1,201 @@
+:root {
+  --text: #1f2329;
+  --hint: #8f959e;
+  --primary: rgb(20, 86, 240);
+  --border: #dee0e3;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Tahoma, "PingFang SC", "Microsoft Yahei", Arial, "Hiragino Sans GB", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+:root[data-theme="DARK"] {
+  --text: #f5f6f7;
+  --primary: #4571e1;
+  --border: #434343;
+  color: var(--text);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 100%;
+  padding: 16px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 18px;
+}
+
+h2 {
+  font-size: 15px;
+}
+
+section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hint,
+#count,
+#progress,
+#skipped {
+  color: var(--hint);
+}
+
+select,
+button,
+input {
+  font: inherit;
+}
+
+select,
+button,
+input[type="number"],
+input[type="text"] {
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  padding: 8px 10px;
+}
+
+label select,
+label input[type="number"],
+label input[type="text"],
+label input[type="color"],
+#generate,
+#confirm-write,
+#reload,
+#confirm-replace,
+#confirm-cancel {
+  width: 100%;
+}
+
+#confirm-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+}
+
+#confirm-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+label input[type="color"] {
+  height: 36px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+}
+
+button {
+  cursor: pointer;
+}
+
+button.primary {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: #fff;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+#drop {
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  padding: 16px;
+  text-align: center;
+}
+
+#drop.over {
+  border-style: solid;
+  border-color: var(--primary);
+}
+
+#queue {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+#queue li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+
+#queue button {
+  flex: none;
+}
+
+#cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+}
+
+.card img {
+  max-width: 100%;
+  height: auto;
+}
+
+.row-status[data-state="success"] {
+  color: var(--primary);
+}

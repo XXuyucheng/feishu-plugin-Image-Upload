@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>附件预览</title>
+  </head>
+  <body>
+    <main>
+      <h1>附件预览</h1>
+      <p class="hint">确认写入之前，表格不会变化。</p>
+      <p id="host-status">正在连接多维表格…</p>
+
+      <section>
+        <h2>当前表</h2>
+        <p id="context">还没有读到表。</p>
+        <label>
+          附件字段
+          <select id="field"></select>
+        </label>
+        <label>
+          起始行
+          <input id="start-row" type="number" min="1" step="1" value="1" />
+        </label>
+        <label>
+          写入模式
+          <select id="mode">
+            <option value="append">追加</option>
+            <option value="replace">替换</option>
+          </select>
+        </label>
+        <button id="reload" class="secondary" type="button">重新读取</button>
+      </section>
+
+      <section>
+        <h2>水印</h2>
+        <label>
+          文字
+          <input id="wm-text" type="text" value="" />
+        </label>
+        <label>
+          位置
+          <select id="wm-position">
+            <option value="top-left">左上</option>
+            <option value="top-right">右上</option>
+            <option value="bottom-left">左下</option>
+            <option value="bottom-right" selected>右下</option>
+            <option value="center">正中</option>
+          </select>
+        </label>
+        <label>
+          大小
+          <input id="wm-size" type="number" min="8" max="200" step="1" value="32" />
+        </label>
+        <label>
+          颜色
+          <input id="wm-color" type="color" value="#ffffff" />
+        </label>
+        <label>
+          不透明度
+          <input id="wm-opacity" type="number" min="0" max="1" step="0.05" value="0.45" />
+        </label>
+      </section>
+
+      <section>
+        <h2>素材</h2>
+        <div id="drop">
+          <p>把文件拖到这里，或点击选择</p>
+          <input id="picker" type="file" multiple />
+        </div>
+        <p id="count">文件数 0</p>
+        <p id="progress">水印已完成 0，写入已完成 0</p>
+        <ul id="queue"></ul>
+      </section>
+
+      <section>
+        <h2>预览</h2>
+        <button id="generate" class="primary" type="button" disabled>生成预览</button>
+        <button id="confirm-write" class="primary" type="button" disabled>确认写入</button>
+        <div id="confirm-box" hidden>
+          <p id="confirm-text"></p>
+          <button id="confirm-replace" class="primary" type="button">确认替换</button>
+          <button id="confirm-cancel" class="secondary" type="button">取消</button>
+        </div>
+        <p id="preview-status"></p>
+        <p id="skipped"></p>
+        <div id="cards"></div>
+      </section>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
