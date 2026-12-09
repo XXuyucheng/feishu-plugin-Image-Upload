@@ -80,6 +80,7 @@ class WatermarkTest(unittest.TestCase):
             filename="mark.png",
             text="W",
             opacity=1,
+            color="#FFFFFF",
         )
         self.assertEqual(media, "image/png")
         self.assertTrue(result.startswith(b"\x89PNG"))
@@ -100,6 +101,7 @@ class WatermarkTest(unittest.TestCase):
             text="测",
             opacity=1,
             size=48,
+            color="#FFFFFF",
         )
         with Image.open(BytesIO(result)) as image:
             self.assertIsNotNone(ink_bounds(image))
@@ -113,6 +115,7 @@ class WatermarkTest(unittest.TestCase):
                 opacity=1,
                 size=size,
                 position="top-left",
+                color="#FFFFFF",
             )
             with Image.open(BytesIO(result)) as image:
                 bounds = ink_bounds(image)
@@ -130,6 +133,7 @@ class WatermarkTest(unittest.TestCase):
             opacity=1,
             size=28,
             position="center",
+            color="#FFFFFF",
         )
         with Image.open(BytesIO(result)) as image:
             for point in ((0, 0), (image.width - 1, 0), (0, image.height - 1), (image.width - 1, image.height - 1)):
@@ -137,6 +141,40 @@ class WatermarkTest(unittest.TestCase):
                 self.assertLessEqual(max(pixel[:3]), 20)
             center = image.crop((image.width // 2 - 16, image.height // 2 - 16, image.width // 2 + 16, image.height // 2 + 16))
             self.assertIsNotNone(ink_bounds(center))
+
+    def test_top_center_sits_near_the_top_middle(self) -> None:
+        result, _media = apply_watermark(
+            png_bytes(160, 160, "black"),
+            filename="mark.png",
+            text="测",
+            opacity=1,
+            size=28,
+            position="top-center",
+            color="#FFFFFF",
+        )
+        with Image.open(BytesIO(result)) as image:
+            bounds = ink_bounds(image)
+        self.assertIsNotNone(bounds)
+        assert bounds is not None
+        self.assertLess(bounds[1], 40)
+        self.assertLess(abs((bounds[0] + bounds[2]) / 2 - 80), 24)
+
+    def test_bottom_center_sits_near_the_bottom_middle(self) -> None:
+        result, _media = apply_watermark(
+            png_bytes(160, 160, "black"),
+            filename="mark.png",
+            text="测",
+            opacity=1,
+            size=28,
+            position="bottom-center",
+            color="#FFFFFF",
+        )
+        with Image.open(BytesIO(result)) as image:
+            bounds = ink_bounds(image)
+        self.assertIsNotNone(bounds)
+        assert bounds is not None
+        self.assertGreater(bounds[3], 120)
+        self.assertLess(abs((bounds[0] + bounds[2]) / 2 - 80), 24)
 
     def test_unknown_position_stays_at_bottom_right(self) -> None:
         result, _media = apply_watermark(
@@ -146,6 +184,7 @@ class WatermarkTest(unittest.TestCase):
             opacity=1,
             size=28,
             position="nope",
+            color="#FFFFFF",
         )
         with Image.open(BytesIO(result)) as image:
             bounds = ink_bounds(image)

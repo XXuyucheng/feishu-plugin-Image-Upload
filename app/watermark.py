@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from app.plan import IMAGE_EXTENSIONS, MAX_BYTES
 
 FONT_PATH = Path(__file__).resolve().parent / "fonts" / "NotoSansSC-Regular.ttf"
-POSITIONS = {"top-left", "top-right", "bottom-left", "bottom-right", "center"}
+POSITIONS = {"top-left", "top-center", "top-right", "bottom-left", "bottom-center", "bottom-right", "center"}
 
 try:
     import pillow_heif
@@ -22,9 +22,9 @@ def apply_watermark(
     filename: str,
     text: str,
     position: str = "bottom-right",
-    color: str = "#FFFFFF",
-    opacity: float = 0.45,
-    size: int = 32,
+    color: str = "#000000",
+    opacity: float = 1,
+    size: int = 100,
 ) -> tuple[bytes, str]:
     if size < 8 or size > 200:
         raise ValueError("字号必须在 8 到 200 之间。")
@@ -87,10 +87,14 @@ def _place(position: str, image_width: int, image_height: int, text_width: int, 
     margin = 4
     if position == "top-left":
         return margin, margin
+    if position == "top-center":
+        return max(0, (image_width - text_width) // 2), margin
     if position == "top-right":
         return max(0, image_width - text_width - margin), margin
     if position == "bottom-left":
         return margin, max(0, image_height - text_height - margin)
+    if position == "bottom-center":
+        return max(0, (image_width - text_width) // 2), max(0, image_height - text_height - margin)
     if position == "center":
         return max(0, (image_width - text_width) // 2), max(0, (image_height - text_height) // 2)
     return max(0, image_width - text_width - margin), max(0, image_height - text_height - margin)

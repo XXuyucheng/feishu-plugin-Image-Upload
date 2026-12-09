@@ -11,7 +11,10 @@ import {
   buildPlanRequest,
   clampOpacity,
   contextChanged,
+  appendRecordPage,
   explainPlanReason,
+  MAX_RECORD_PAGES,
+  RECORD_PAGE_SIZE,
   isWritableImage,
   modeLabel,
   parseSize,
@@ -182,6 +185,36 @@ function watchSelection() {
   }
 }
 
+async function loadVisibleRecordIds(
+  table: {
+    getRecordIdListByPage: (params: { viewId: string, pageSize: number, pageToken?: number }) => Promise<{
+      recordIds: Array<string | undefined>
+      hasMore: boolean
+      pageToken?: number
+    }>
+  },
+  viewId: string,
+): Promise<{ ids: string[], hasMore: boolean }> {
+  let ids: string[] = []
+  let pageToken: number | undefined
+  const seen: number[] = []
+  let hasMore = false
+  for (let pageIndex = 0; pageIndex < MAX_RECORD_PAGES; pageIndex += 1) {
+    const page = await table.getRecordIdListByPage({
+      viewId,
+      pageSize: RECORD_PAGE_SIZE,
+      ...(pageToken === undefined ? {} : { pageToken }),
+    })
+    const collected = appendRecordPage(ids, seen, page)
+    ids = collected.ids
+    hasMore = collected.hasMore
+    if (collected.nextToken === undefined) return { ids, hasMore }
+    seen.push(collected.nextToken)
+    pageToken = collected.nextToken
+  }
+  return { ids, hasMore: true }
+}
+
 async function loadContext() {
   dropPreview(null)
   hostStatus.textContent = '正在连接多维表格…'
@@ -190,17 +223,17 @@ async function loadContext() {
   try {
     const table = await withTimeout(bitable.base.getActiveTable(), 8000)
     const view = await table.getActiveView()
-    const [tableMeta, viewMeta, fields, page] = await Promise.all([
+    const [tableMeta, viewMeta, fields, loaded] = await Promise.all([
       table.getMeta(),
       view.getMeta(),
       table.getFieldMetaListByType(FieldType.Attachment),
-      table.getRecordIdListByPage({ viewId: view.id, pageSize: 200 }),
+      loadVisibleRecordIds(table, view.id),
     ])
-    recordIds = page.recordIds.filter((id): id is string => Boolean(id))
-    hasMore = page.hasMore
+    recordIds = loaded.ids
+    hasMore = loaded.hasMore
     grouped = await viewIsGrouped(view, viewMeta.type)
     const warnings = await viewWarnings(view, viewMeta.type)
-    const more = page.hasMore ? `已加载前 ${recordIds.length} 行，后面还有。` : `可见记录 ${page.total} 行。`
+    const more = hasMore ? `已加载前 ${recordIds.length} 行，后面还有。` : `可见记录 ${recordIds.length} 行。`
     contextText.textContent = [
       `表：${tableMeta.name}`,
       `视图：${viewMeta.name}（${viewTypeName(viewMeta.type)}）`,
@@ -309,7 +342,7 @@ async function generatePreview() {
     }
     const result = await requestPlan(input, existingNames)
     const view = viewFromPlan(result, watermarkDone)
-    view.reason = explainPlanReason(view.reason, hasMore)
+    view.reason = explainPlanReason(view.reason, hasMore, recordIds.length)
     if (!view.ok) {
       revoke(urls)
       previewBlobs = []

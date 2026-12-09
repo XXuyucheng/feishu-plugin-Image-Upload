@@ -67,9 +67,9 @@ async def create_watermark(
     file: UploadFile = File(...),
     text: str = Form(""),
     position: str = Form("bottom-right"),
-    color: str = Form("#FFFFFF"),
-    opacity: float = Form(0.45),
-    size: int = Form(32),
+    color: str = Form("#000000"),
+    opacity: float = Form(1),
+    size: int = Form(100),
 ) -> Response:
     data = await file.read()
     try:

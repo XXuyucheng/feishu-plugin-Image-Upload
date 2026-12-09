@@ -61,7 +61,7 @@ def build_plan(
     if last_row > len(record_ids):
         return WritePlan(
             ok=False,
-            reason="可见行不够，不会新建记录。",
+            reason=f"可见行不够，不会新建记录。要写到第 {last_row} 行，当前读到 {len(record_ids)} 条记录。",
             skipped=skipped_names,
         )
 

@@ -140,9 +140,39 @@ export function modeLabel(mode: string): string {
   return mode
 }
 
-export function explainPlanReason(reason: string, hasMore: boolean): string {
+export const RECORD_PAGE_SIZE = 200
+export const MAX_RECORD_PAGES = 50
+
+export interface RecordIdPage {
+  recordIds: Array<string | null | undefined>
+  hasMore: boolean
+  pageToken?: number
+}
+
+export function appendRecordPage(
+  ids: readonly string[],
+  seenTokens: readonly number[],
+  page: RecordIdPage,
+): { ids: string[], hasMore: boolean, nextToken: number | undefined } {
+  const next = [...ids]
+  let added = 0
+  for (const id of page.recordIds) {
+    if (!id) continue
+    next.push(id)
+    added += 1
+  }
+  if (!page.hasMore || added === 0) {
+    return { ids: next, hasMore: page.hasMore && added === 0, nextToken: undefined }
+  }
+  if (page.pageToken === undefined || seenTokens.includes(page.pageToken)) {
+    return { ids: next, hasMore: true, nextToken: undefined }
+  }
+  return { ids: next, hasMore: true, nextToken: page.pageToken }
+}
+
+export function explainPlanReason(reason: string, hasMore: boolean, loadedCount = 0): string {
   if (hasMore && reason.includes('可见行不够')) {
-    return `${reason}当前只读取了前 200 条可见记录。`
+    return `${reason}当前只读取了前 ${loadedCount} 条可见记录。`
   }
   return reason
 }

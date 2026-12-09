@@ -45,6 +45,22 @@ class BuildPlanTest(unittest.TestCase):
         self.assertFalse(plan.ok)
         self.assertEqual(plan.rows, ())
         self.assertIn("新建", plan.reason)
+        self.assertIn("要写到第 2 行", plan.reason)
+        self.assertIn("当前读到 1 条记录", plan.reason)
+
+    def test_last_two_rows_are_enough_for_two_images(self) -> None:
+        record_ids = [f"r{index}" for index in range(1, 11)]
+        plan = build_plan(
+            files=[image("a.jpg"), image("b.jpg")],
+            record_ids=record_ids,
+            start_row=9,
+            mode="append",
+            existing_names={},
+            grouped=False,
+        )
+        self.assertTrue(plan.ok)
+        self.assertEqual([row.row_number for row in plan.rows], [9, 10])
+        self.assertEqual([row.record_id for row in plan.rows], ["r9", "r10"])
 
     def test_append_places_one_image_per_visible_row_from_start(self) -> None:
         plan = build_plan(

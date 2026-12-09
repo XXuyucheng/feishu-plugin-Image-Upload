@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 .cursor/
+docs/部署到自己的服务器.md

@@ -3,6 +3,7 @@ import { test } from 'node:test'
 import {
   buildPlanRequest,
   contextChanged,
+  appendRecordPage,
   explainPlanReason,
   previewKey,
   shouldClearPreview,
@@ -114,7 +115,41 @@ test('阻塞原因不生成预览卡片', () => {
   })
   assert.equal(view.ok, false)
   assert.equal(view.cards.length, 0)
-  assert.match(explainPlanReason('可见行不够，不会新建记录。', true), /200/)
+  assert.match(explainPlanReason('可见行不够，不会新建记录。', true, 400), /400/)
+  assert.equal(explainPlanReason('可见行不够，不会新建记录。', false, 10), '可见行不够，不会新建记录。')
+})
+
+test('可见记录按页接上，空 id 不占行', () => {
+  const first = appendRecordPage([], [], {
+    recordIds: ['rec-1', '', 'rec-2'],
+    hasMore: true,
+    pageToken: 200,
+  })
+  assert.deepEqual(first.ids, ['rec-1', 'rec-2'])
+  assert.equal(first.nextToken, 200)
+  const second = appendRecordPage(first.ids, [200], {
+    recordIds: ['rec-3'],
+    hasMore: false,
+  })
+  assert.deepEqual(second.ids, ['rec-1', 'rec-2', 'rec-3'])
+  assert.equal(second.hasMore, false)
+  assert.equal(second.nextToken, undefined)
+})
+
+test('分页标记重复或缺失时停止，并标明后面还有', () => {
+  const repeated = appendRecordPage(['rec-1'], [200], {
+    recordIds: ['rec-2'],
+    hasMore: true,
+    pageToken: 200,
+  })
+  assert.equal(repeated.hasMore, true)
+  assert.equal(repeated.nextToken, undefined)
+  const missing = appendRecordPage(['rec-1'], [], {
+    recordIds: ['rec-2'],
+    hasMore: true,
+  })
+  assert.equal(missing.hasMore, true)
+  assert.equal(missing.nextToken, undefined)
 })
 
 test('点选单元格不当作换了表或视图', () => {
