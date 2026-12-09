@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from app.plan import QueueFile, build_plan
 from app.watermark import apply_watermark
 
-HOST = "127.0.0.1"
+HOST = "0.0.0.0"
 PORT = 5173
 UI_DIST = Path(__file__).resolve().parent.parent / "ui" / "dist"
 
